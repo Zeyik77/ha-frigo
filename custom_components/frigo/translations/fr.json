@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Frigo et congélateur",
+        "description": "Vérifie les capteurs proposés et choisis les téléphones à prévenir. Tout le reste se règle sur la carte, derrière sa roue crantée.",
+        "data": {
+          "frigo": "Température du frigo",
+          "congelateur": "Température du congélateur",
+          "notify": "Téléphones à prévenir"
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Choisis au moins un capteur de température."
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà installée."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "État",
+        "state": {
+          "normal": "Normal",
+          "porte": "Porte ouverte",
+          "surveillance": "À surveiller",
+          "muet": "Capteur muet",
+          "alerte": "Alerte"
+        }
+      }
+    },
+    "binary_sensor": {
+      "alert_frigo": {
+        "name": "Alerte frigo"
+      },
+      "alert_congelateur": {
+        "name": "Alerte congélateur"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Tester la notification"
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "name": "Régler",
+      "description": "Change un ou plusieurs réglages. La carte s'en sert.",
+      "fields": {
+        "appliance": {
+          "name": "Appareil",
+          "description": "À donner pour les réglages propres à un appareil."
+        },
+        "temperature": {
+          "name": "Capteur de température",
+          "description": "Vide pour ne plus suivre cet appareil."
+        },
+        "door": {
+          "name": "Capteur de porte",
+          "description": "Facultatif."
+        },
+        "power": {
+          "name": "Capteur de puissance",
+          "description": "Facultatif."
+        },
+        "high": {
+          "name": "Maximum",
+          "description": "Température à ne pas dépasser, en °C."
+        },
+        "low": {
+          "name": "Minimum",
+          "description": "Température la plus basse, en °C."
+        },
+        "delay": {
+          "name": "Délai avant l'alerte",
+          "description": "Minutes hors limites avant de prévenir."
+        },
+        "door_delay": {
+          "name": "Porte ouverte",
+          "description": "Minutes avant de prévenir, 0 pour jamais."
+        },
+        "notify": {
+          "name": "Téléphones",
+          "description": "Services de notification à prévenir."
+        },
+        "repeat": {
+          "name": "Rappel",
+          "description": "Minutes entre deux rappels, 0 pour aucun."
+        },
+        "critical": {
+          "name": "Alerte critique",
+          "description": "Sonne même en silencieux."
+        },
+        "back": {
+          "name": "Retour à la normale",
+          "description": "Prévenir quand tout est rentré dans l'ordre."
+        },
+        "silent": {
+          "name": "Capteur muet",
+          "description": "Prévenir quand un capteur ne répond plus."
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "J'ai vu",
+      "description": "Arrête les rappels de l'alerte en cours.",
+      "fields": {
+        "appliance": {
+          "name": "Appareil",
+          "description": "Vide pour les deux."
+        }
+      }
+    },
+    "test": {
+      "name": "Tester la notification",
+      "description": "Envoie une notification d'essai."
+    }
+  }
+}

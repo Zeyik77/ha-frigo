@@ -1,0 +1,48 @@
+configure:
+  fields:
+    appliance: &appliance
+      selector:
+        select:
+          options:
+            - value: frigo
+              label: Frigo
+            - value: congelateur
+              label: Congélateur
+    temperature:
+      selector:
+        entity:
+          domain: sensor
+    door:
+      selector:
+        entity:
+          domain: binary_sensor
+    power:
+      selector:
+        entity:
+          domain: sensor
+    high: &degrees
+      selector:
+        number: {min: -40, max: 30, step: 0.5, unit_of_measurement: "°C", mode: box}
+    low: *degrees
+    delay:
+      selector:
+        number: {min: 1, max: 240, unit_of_measurement: min, mode: box}
+    door_delay:
+      selector:
+        number: {min: 0, max: 60, unit_of_measurement: min, mode: box}
+    notify:
+      selector:
+        text:
+          multiple: true
+    repeat:
+      selector:
+        number: {min: 0, max: 1440, unit_of_measurement: min, mode: box}
+    critical: &yes_no
+      selector:
+        boolean:
+    back: *yes_no
+    silent: *yes_no
+acknowledge:
+  fields:
+    appliance: *appliance
+test:

@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fridge and freezer",
+        "description": "Check the suggested sensors and pick the phones. Everything else is set on the card.",
+        "data": {
+          "frigo": "Fridge temperature",
+          "congelateur": "Freezer temperature",
+          "notify": "Phones to notify"
+        }
+      }
+    },
+    "error": {
+      "no_sensor": "Pick at least one temperature sensor."
+    },
+    "abort": {
+      "single_instance_allowed": "Already installed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stage": {
+        "name": "State",
+        "state": {
+          "normal": "Normal",
+          "porte": "Door open",
+          "surveillance": "Watching",
+          "muet": "Sensor silent",
+          "alerte": "Alert"
+        }
+      }
+    },
+    "binary_sensor": {
+      "alert_frigo": {
+        "name": "Fridge alert"
+      },
+      "alert_congelateur": {
+        "name": "Freezer alert"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Test notification"
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "name": "Configure",
+      "description": "Changes settings. Used by the card.",
+      "fields": {
+        "appliance": {
+          "name": "Appliance",
+          "description": "Required for appliance settings."
+        },
+        "temperature": {
+          "name": "Temperature sensor",
+          "description": "Empty to stop tracking."
+        },
+        "door": {
+          "name": "Door sensor",
+          "description": "Optional."
+        },
+        "power": {
+          "name": "Power sensor",
+          "description": "Optional."
+        },
+        "high": {
+          "name": "Maximum",
+          "description": "Upper limit in °C."
+        },
+        "low": {
+          "name": "Minimum",
+          "description": "Lower limit in °C."
+        },
+        "delay": {
+          "name": "Alert delay",
+          "description": "Minutes out of range before alerting."
+        },
+        "door_delay": {
+          "name": "Open door",
+          "description": "Minutes before alerting, 0 for never."
+        },
+        "notify": {
+          "name": "Phones",
+          "description": "Notification services."
+        },
+        "repeat": {
+          "name": "Reminder",
+          "description": "Minutes between reminders, 0 for none."
+        },
+        "critical": {
+          "name": "Critical alert",
+          "description": "Rings even when muted."
+        },
+        "back": {
+          "name": "Back to normal",
+          "description": "Notify on recovery."
+        },
+        "silent": {
+          "name": "Silent sensor",
+          "description": "Notify when a sensor stops reporting."
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Acknowledge",
+      "description": "Stops reminders for the current alert.",
+      "fields": {
+        "appliance": {
+          "name": "Appliance",
+          "description": "Empty for both."
+        }
+      }
+    },
+    "test": {
+      "name": "Test notification",
+      "description": "Sends a test notification."
+    }
+  }
+}

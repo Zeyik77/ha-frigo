@@ -1,0 +1,24 @@
+{
+  "domain": "frigo",
+  "name": "Frigo et congélateur",
+  "after_dependencies": [
+    "frontend",
+    "lovelace",
+    "mobile_app",
+    "recorder"
+  ],
+  "codeowners": [
+    "@Zeyik77"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/Zeyik77/ha-frigo",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Zeyik77/ha-frigo/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

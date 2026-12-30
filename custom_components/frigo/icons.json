@@ -1,0 +1,11 @@
+{
+  "entity": {
+    "sensor": {"stage": {"default": "mdi:fridge-outline", "state": {"alerte": "mdi:fridge-alert", "muet": "mdi:battery-alert"}}},
+    "button": {"test": {"default": "mdi:bell-ring-outline"}}
+  },
+  "services": {
+    "configure": {"service": "mdi:cog"},
+    "acknowledge": {"service": "mdi:check"},
+    "test": {"service": "mdi:bell-ring-outline"}
+  }
+}
