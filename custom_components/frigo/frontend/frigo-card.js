@@ -1,5 +1,5 @@
 /* Carte Frigo et congélateur, servie par l'intégration frigo. */
-const VERSION = "1.0.1";
+const VERSION = "1.0.0";
 const DOMAIN = "frigo";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NAMES = { frigo: "Frigo", congelateur: "Congélateur" };
