@@ -1,5 +1,5 @@
 /* Carte Frigo et congélateur, servie par l'intégration frigo. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const DOMAIN = "frigo";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NAMES = { frigo: "Frigo", congelateur: "Congélateur" };
@@ -13,10 +13,10 @@ const num = (v, digits = 1) => Number(v).toLocaleString("fr-FR", { maximumFracti
 const deg = (v) => `${num(v)}\u00a0°C`;
 const lasting = (ms) => {
   const n = Math.max(1, Math.floor(ms / 6e4));
-  return n < 60 ? `${n} min` : n < 2880 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${String(n % 60).padStart(2, "0")}` : ""}` : `${Math.floor(n / 1440)} jours`;
+  return n < 60 ? `${n} min` : n < 2880 ? `${Math.floor(n / 60)}h${n % 60 ? `${String(n % 60).padStart(2, "0")}` : ""}` : `${Math.floor(n / 1440)} jours`;
 };
 const since = (iso) => { const ms = Date.now() - new Date(iso); return ms < 6e4 ? "moins d'une minute" : lasting(ms); };
-const clock = (iso) => { const d = new Date(iso); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
+const clock = (iso) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const day = (iso) => {
   const d = new Date(iso); const t = new Date();
   const n = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);

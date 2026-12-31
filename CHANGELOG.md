@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.1
+
+- Heures au format « 20:54 », durées sans espace : « 2h38 ».
+
 ## 1.0.0
 
 Première version.

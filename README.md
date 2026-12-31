@@ -29,7 +29,7 @@ compact: false    # true : bannière seule
 | Rappel | toutes les 30 min, jusqu'au retour à la normale ou à « J'ai vu » |
 | Retour à la normale | après 5 min dans les limites |
 | Porte ouverte | après 2 min, puis toutes les 5 min pendant une heure au plus, si un capteur est choisi |
-| Capteur muet | indisponible depuis 1 h, ou figé depuis 12 h |
+| Capteur muet | indisponible depuis 1h, ou figé depuis 12h |
 
 Limites, délais, rappel, téléphones et alerte critique se règlent sur la carte, derrière la roue crantée. Toute personne qui a accès au tableau de bord peut donc les changer.
 

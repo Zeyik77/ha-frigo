@@ -37,7 +37,7 @@ def lasting(delta: timedelta) -> str:
     hours, rest = divmod(minutes, 60)
     if hours >= 48:
         return f"{hours // 24} jours"
-    return f"{hours} h{f' {rest:02d}' if rest else ''}"
+    return f"{hours}h{f'{rest:02d}' if rest else ''}"
 
 
 def _date(iso: str) -> datetime:
