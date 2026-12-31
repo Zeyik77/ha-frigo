@@ -31,13 +31,20 @@ def degrees(value: float) -> str:
 
 
 def lasting(delta: timedelta) -> str:
+    """Durée : « 24 min », « 3:16 », « 2 jours »."""
     minutes = max(1, int(delta.total_seconds() // 60))
     if minutes < 60:
         return f"{minutes} min"
-    hours, rest = divmod(minutes, 60)
-    if hours >= 48:
-        return f"{hours // 24} jours"
-    return f"{hours}h{f'{rest:02d}' if rest else ''}"
+    return f"{minutes // 60}:{minutes % 60:02d}" if minutes < 2880 else f"{minutes // 1440} jours"
+
+
+def since(start: datetime, now: datetime) -> str:
+    """Après une heure, l'heure de début : « depuis 3:16 » se lirait comme une heure."""
+    if now - start < timedelta(hours=1):
+        return lasting(now - start)
+    begin = dt_util.as_local(start)
+    days = (dt_util.as_local(now).date() - begin.date()).days
+    return ("" if not days else "hier " if days == 1 else f"le {begin:%d/%m} à ") + f"{begin:%H:%M}"
 
 
 def _date(iso: str) -> datetime:
@@ -174,7 +181,7 @@ class Unit:
             return
         alert["sent"] = now.isoformat()
         limit = self.option(CONF_HIGH if alert["side"] == "haut" else CONF_LOW)
-        self._notify(self.title(alert["side"]), f"{degrees(value)} depuis {lasting(now - _date(alert['at']))}. Limite : {degrees(limit)}.",
+        self._notify(self.title(alert["side"]), f"{degrees(value)} depuis {since(_date(alert['at']), now)}. Limite : {degrees(limit)}.",
                      self.tag, action=ACTION_SEEN + self.key, alarm=True)
 
     def title(self, side: str) -> str:
@@ -202,16 +209,16 @@ class Unit:
     def _check_silent(self, now: datetime) -> None:
         state = self._state(CONF_TEMPERATURE)
         if number(state) is not None:
-            since, limit = state.last_reported, FROZEN_AFTER
+            last, limit = state.last_reported, FROZEN_AFTER
         else:
-            since, limit = max(self.started, state.last_changed) if state else self.started, LOST_AFTER
-        silent = now - since >= limit
+            last, limit = max(self.started, state.last_changed) if state else self.started, LOST_AFTER
+        silent = now - last >= limit
         if silent == self.silent:
             return
         self.silent = silent
         if silent and self.shared(CONF_SILENT):
             self._notify(f"🔋 Capteur {OF[self.key]} muet",
-                         f"Aucune nouvelle mesure depuis {lasting(now - since)}. Vérifie sa pile.", f"{self.tag}_capteur")
+                         f"Aucune nouvelle mesure depuis {since(last, now)}. Vérifie sa pile.", f"{self.tag}_capteur")
         elif not silent:
             self._clear(f"{self.tag}_capteur")
 
@@ -231,13 +238,13 @@ class Unit:
             day = self.days.setdefault(dt_util.as_local(now).date().isoformat(), {})
             day["opens"] = day.get("opens", 0) + 1
         door, delay = self.door, self.option(CONF_DOOR_DELAY)
-        since = now - _date(door["at"])
-        if not delay or door["seen"] or door["count"] >= DOOR_MAX or since < timedelta(minutes=delay):
+        opened = _date(door["at"])
+        if not delay or door["seen"] or door["count"] >= DOOR_MAX or now - opened < timedelta(minutes=delay):
             return
         if door["sent"] and now - _date(door["sent"]) < DOOR_REPEAT:
             return
         door["sent"], door["count"] = now.isoformat(), door["count"] + 1
-        self._notify(f"🚪 Porte {OF[self.key]} ouverte", f"Depuis {lasting(since)}.", f"{self.tag}_porte",
+        self._notify(f"🚪 Porte {OF[self.key]} ouverte", f"Depuis {since(opened, now)}.", f"{self.tag}_porte",
                      action=ACTION_SEEN + self.key)
 
     def acknowledge(self) -> None:

@@ -6,7 +6,7 @@ from typing import Any
 from homeassistant.const import Platform
 
 DOMAIN = "frigo"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
 CARD_FILE = "frigo-card.js"

@@ -12,7 +12,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.frigo.const import CARD_FILE, DEFAULTS, VERSION
-from custom_components.frigo.unit import degrees, lasting
+from custom_components.frigo.unit import degrees, lasting, since
 
 D = "frigo"
 S = "sensor.frigo_congelateur_etat"
@@ -94,7 +94,7 @@ async def test_same_as_automation(ha, freezer):
     await put(ha, F, 7.5)
     await wait(ha, freezer, 6)
     assert titles(ha)[3:] == ["✅ Frigo revenu à la normale"]
-    assert ha.sent[-1]["message"] == "7,5 °C. Monté à 11,4 °C, hors limites pendant 1h11."
+    assert ha.sent[-1]["message"] == "7,5 °C. Monté à 11,4 °C, hors limites pendant 1:11."
     assert ha.sent[-1]["data"]["tag"] == ha.sent[0]["data"]["tag"]
     assert unit(ha)["incidents"][0]["peak"] == 11.4 and unit(ha)["stage"] == "normal"
 
@@ -286,7 +286,7 @@ async def test_config_flow(ha):
 
 def test_text():
     assert [degrees(v) for v in (-18.04, 8.0, -0.04, 4.25)] == ["−18 °C", "8 °C", "0 °C", "4,2 °C"]
-    assert [lasting(timedelta(minutes=m)) for m in (0, 59, 60, 71, 3000)] == ["1 min", "59 min", "1h", "1h11", "2 jours"]
+    assert [lasting(timedelta(minutes=m)) for m in (0, 59, 60, 71, 3000)] == ["1 min", "59 min", "1:00", "1:11", "2 jours"]
 
 
 def test_files():
@@ -300,3 +300,8 @@ def test_files():
         texts = json.loads((base / "translations" / f"{lang}.json").read_text())["services"]
         assert {k: set((v or {}).get("fields", {})) for k, v in services.items()} == {k: set(v.get("fields", {})) for k, v in texts.items()}
     assert set(DEFAULTS) <= set(services["configure"]["fields"])
+
+
+async def test_since(ha):
+    now = T0
+    assert [since(now - timedelta(minutes=m), now) for m in (40, 122, 900, 4000)] == ["40 min", "09:58", "hier 21:00", "le 27/12 à 17:20"]

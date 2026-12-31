@@ -1,5 +1,5 @@
 /* Carte Frigo et congélateur, servie par l'intégration frigo. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const DOMAIN = "frigo";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NAMES = { frigo: "Frigo", congelateur: "Congélateur" };
@@ -13,14 +13,20 @@ const num = (v, digits = 1) => Number(v).toLocaleString("fr-FR", { maximumFracti
 const deg = (v) => `${num(v)}\u00a0°C`;
 const lasting = (ms) => {
   const n = Math.max(1, Math.floor(ms / 6e4));
-  return n < 60 ? `${n} min` : n < 2880 ? `${Math.floor(n / 60)}h${n % 60 ? `${String(n % 60).padStart(2, "0")}` : ""}` : `${Math.floor(n / 1440)} jours`;
+  return n < 60 ? `${n} min` : n < 2880 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${Math.floor(n / 1440)} jours`;
 };
-const since = (iso) => { const ms = Date.now() - new Date(iso); return ms < 6e4 ? "moins d'une minute" : lasting(ms); };
 const clock = (iso) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const day = (iso) => {
   const d = new Date(iso); const t = new Date();
   const n = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   return n === 0 ? "Aujourd'hui" : n === 1 ? "Hier" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+};
+// Après une heure, l'heure de début : « depuis 3:16 » se lirait comme une heure.
+const since = (iso) => {
+  const ms = Date.now() - new Date(iso);
+  if (ms < 36e5) return ms < 6e4 ? "moins d'une minute" : lasting(ms);
+  const d = day(iso);
+  return `${d === "Aujourd'hui" ? "" : d === "Hier" ? "hier " : `le ${d} à `}${clock(iso)}`;
 };
 const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
@@ -270,7 +276,7 @@ class FrigoCard extends HTMLElement {
     const row = (icon, label, value, entity, on) => `<button class="fact${on ? " on" : ""}" data-do="info" data-arg="${esc(entity)}">${icon}<span>${label}</span><b>${value}</b></button>`;
     const range = today.max === undefined ? "Pas de mesure" : today.min === today.max ? deg(today.max) : `${num(today.min)} à ${deg(today.max)}`;
     const opens = today.opens ? `${today.opens} ouverture${today.opens > 1 ? "s" : ""}` : "Pas ouverte";
-    return `<div class="facts">${row(RANGE, "Aujourd'hui", range, s.temperature)}${s.door ? row(DOOR, "Porte", u.door ? `Ouverte, ${since(u.door.at)}` : opens, s.door, !!u.door) : ""}${s.power && u.power !== null ? row(PLUG, "Consommation", `${num(u.power, 0)} W`, s.power) : ""}</div>`;
+    return `<div class="facts">${row(RANGE, "Aujourd'hui", range, s.temperature)}${s.door ? row(DOOR, "Porte", u.door ? `Ouverte depuis ${since(u.door.at)}` : opens, s.door, !!u.door) : ""}${s.power && u.power !== null ? row(PLUG, "Consommation", `${num(u.power, 0)} W`, s.power) : ""}</div>`;
   }
 
   _month(u) {
@@ -320,7 +326,7 @@ class FrigoCard extends HTMLElement {
 
   _settings(all) {
     const select = (key, label, value, options, number) => `<label>${label}<select class="field" data-key="${key}"${number ? " data-number" : ""}>${options.map(([v, l]) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
-    const minutes = (values, value, none) => [...new Set([...values, value])].sort((a, b) => a - b).map((v) => [v, v ? lasting(v * 6e4) : none]);
+    const minutes = (values, value, none) => [...new Set([...values, value])].sort((a, b) => a - b).map((v) => [v, v ? `${v} min` : none]);
     const toggle = (data, on, label, sub = "") => `<label class="tog"><span>${label}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" role="switch" ${data}${on ? " checked" : ""}></label>`;
     const units = all.map((u) => {
       const step = (name, label) => `<div class="step"><span>${label}</span><button data-do="step" data-arg="${u.key}:${name}" data-by="-0.5" aria-label="Baisser, ${label}">−</button><output>${deg(this._own(u, name))}</output><button data-do="step" data-arg="${u.key}:${name}" data-by="0.5" aria-label="Monter, ${label}">+</button></div>`;

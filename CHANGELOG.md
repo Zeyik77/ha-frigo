@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.1
+
+- Durées au format « 3:16 ». Au-delà d'une heure, une alerte en cours affiche son heure de début : « depuis 09:58 ».
+
 ## 1.0.0
 
 Première version.
